@@ -1,0 +1,2 @@
+REVOKE INSERT, UPDATE ON public.cameras FROM authenticated;
+REVOKE INSERT(name,channel,host,port,username,rtsp_url,model), UPDATE(name,channel,host,port,username,rtsp_url,model) ON public.cameras FROM authenticated;

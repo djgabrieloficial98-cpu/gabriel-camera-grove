@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Use TanStack Start with reusable camera UI; camera operations live in server functions and persistent configuration in Lovable Cloud, so browser state is not the source of truth.
+- Authorize camera reads and writes against a server-managed email allowlist, validated Cloud sessions and RLS; store encrypted camera passwords in a server-only table and never return them.
+- Keep the RTSP converter adapter server-only; no stream or online status can be manufactured by the UI.
