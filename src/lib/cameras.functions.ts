@@ -243,4 +243,33 @@ export const getCamera = createServerFn({ method: "GET" })
       authorized: true,
       timezone: settings?.timezone ?? "America/Sao_Paulo",
     };
+    export const updateStreamStatus = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      id: z.uuid(),
+      available: z.boolean(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const { authorize, privilegedClient } = await import("./cloud.server");
+    const auth = await authorize();
+
+    if (!auth) throw new Error("Acesso não autorizado.");
+
+    const { error } = await privilegedClient()
+      .from("cameras")
+      .update({
+        status: data.available ? "online" : "offline",
+        last_checked_at: new Date().toISOString(),
+      })
+      .eq("id", data.id);
+
+    if (error) {
+      throw new Error("Não foi possível atualizar o status da transmissão.");
+    }
+
+    return {
+      status: data.available ? "online" : "offline",
+    };
+  });
   });
