@@ -59,7 +59,7 @@ export function RecordingList({ cameraId, timezone }: { cameraId: string; timezo
           <p className="text-xs text-muted-foreground">
             {data.authorized
               ? "Nenhuma gravação salva para esta câmera."
-              : "Entre com a conta autorizada para ver suas gravações."}
+              : "Entre no painel como administrador para ver suas gravações."}
           </p>
         </div>
       )}

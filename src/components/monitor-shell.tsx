@@ -1,16 +1,19 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import { Camera, LayoutGrid, Settings, ShieldCheck, ArrowUpRight, LogOut } from "lucide-react";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
-import { lovable } from "@/integrations/lovable";
-import { supabase } from "@/integrations/supabase/client";
+import { logoutPanel } from "@/lib/panel-gate.functions";
+import { useServerFn } from "@tanstack/react-start";
+import { PanelLogin } from "./panel-login";
 import { Button } from "@/components/ui/button";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { monitorQuery } from "@/lib/monitor-query";
 import { useAuth } from "./auth-provider";
 import { toast } from "sonner";
 export function MonitorShell({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { authorized, configured, ready } = useAuth();
+  const logout = useServerFn(logoutPanel);
+  const qc = useQueryClient();
+  const router = useRouter();
   const { data } = useQuery(monitorQuery());
   const timezone = data?.settings.timezone ?? "America/Sao_Paulo";
   const location = useLocation();
@@ -21,13 +24,16 @@ export function MonitorShell({ children }: { children: ReactNode }) {
     const i = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(i);
   }, []);
-  async function login() {
+  async function lock() {
     setBusy(true);
     try {
-      const r = await lovable.auth.signInWithOAuth("lovable", {
-        redirect_uri: window.location.origin,
-      });
-      if (r.error) toast.error("Não foi possível entrar. Tente novamente.");
+      await qc.cancelQueries();
+      await logout();
+      qc.clear();
+      await router.navigate({ to: "/", replace: true });
+      await router.invalidate();
+    } catch {
+      toast.error("Não foi possível sair. Tente novamente.");
     } finally {
       setBusy(false);
     }
@@ -56,7 +62,7 @@ export function MonitorShell({ children }: { children: ReactNode }) {
           <div className="flex gap-6 items-center">
             <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
               <span className="size-1.5 rounded-full bg-faint" />
-              Sistema desconectado
+              {authorized ? "Painel liberado · vídeo não verificado" : "Painel bloqueado"}
             </div>
             <div className="hidden lg:block text-right text-xs tabular-nums">
               <div>{now?.toLocaleTimeString("pt-BR", { timeZone: timezone }) ?? "--:--:--"}</div>
@@ -70,26 +76,18 @@ export function MonitorShell({ children }: { children: ReactNode }) {
               </div>
             </div>
             <span className="hidden lg:block h-8 border-l border-border" />
-            {user ? (
+            {authorized ? (
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Sair da conta"
-                onClick={() => void supabase.auth.signOut()}
+                aria-label="Sair do painel"
+                disabled={busy}
+                onClick={() => void lock()}
               >
                 <LogOut />
               </Button>
             ) : (
-              <Button
-                variant="outline"
-                disabled={busy}
-                onClick={() => void login()}
-                className="text-xs h-9"
-              >
-                <LovableMark />
-                <span className="hidden sm:inline">Entrar com Lovable</span>
-                <span className="sm:hidden">Entrar</span>
-              </Button>
+              <span className="text-xs text-muted-foreground">Acesso privado</span>
             )}
           </div>
         </div>
@@ -118,7 +116,15 @@ export function MonitorShell({ children }: { children: ReactNode }) {
         </div>
       </nav>
       <main className="w-full max-w-[1440px] mx-auto px-5 md:px-10 pt-9 pb-12 grow">
-        {children}
+        {!ready ? (
+          <p className="text-xs text-muted-foreground" role="status">
+            Verificando acesso…
+          </p>
+        ) : authorized ? (
+          children
+        ) : (
+          <PanelLogin configured={configured} />
+        )}
       </main>
       <footer className="border-t border-border">
         <div className="max-w-[1440px] mx-auto px-5 md:px-10 py-5 flex flex-wrap justify-between gap-3 text-[10px] text-faint tracking-wide">

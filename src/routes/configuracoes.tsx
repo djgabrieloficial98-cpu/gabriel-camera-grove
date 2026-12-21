@@ -109,7 +109,7 @@ function SettingsForm({
                 disabled={mutation.isPending}
                 onClick={() => {
                   if (!authorized) {
-                    toast.info("Entre com a conta autorizada para salvar as configurações.");
+                    toast.info("Entre no painel como administrador para salvar as configurações.");
                     return;
                   }
                   mutation.mutate({
@@ -133,7 +133,7 @@ function SettingsForm({
             <div className="mt-5 space-y-4 text-xs text-muted-foreground">
               <p className="flex gap-3 items-start">
                 <LockKeyhole size={15} className="shrink-0" />
-                Acesso exclusivo à conta Lovable autorizada pelo proprietário.
+                Acesso exclusivo pelo e-mail e senha do administrador, sem conta Lovable.
               </p>
               <p className="flex gap-3 items-start">
                 <LockKeyhole size={15} className="shrink-0" />

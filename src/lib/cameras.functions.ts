@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { cameraSchema, examples, settingsSchema, confirmedStatus } from "./camera-schema";
+import { cameraSchema, settingsSchema, confirmedStatus } from "./camera-schema";
 import type { Camera } from "./camera-schema";
 export const getMonitor = createServerFn({ method: "GET" })
   .inputValidator(z.object({ filter: z.string().optional(), page: z.number().optional() }))
@@ -10,11 +10,11 @@ export const getMonitor = createServerFn({ method: "GET" })
     const filter = ["online", "offline"].includes(data.filter ?? "") ? data.filter : "";
     if (!auth)
       return {
-        cameras: filter === "online" ? [] : examples,
-        total: 4,
+        cameras: [] as Camera[],
+        total: 0,
         online: 0,
-        offline: 4,
-        matching: filter === "online" ? 0 : 4,
+        offline: 0,
+        matching: 0,
         settings: { columns: 2, timezone: "America/Sao_Paulo" },
         authorized: false,
       };
@@ -121,7 +121,7 @@ export const getCamera = createServerFn({ method: "GET" })
     const auth = await authorize(false);
     if (!auth)
       return {
-        camera: examples.find((c) => c.id === data.id) ?? null,
+        camera: null,
         authorized: false,
         timezone: "America/Sao_Paulo",
       };

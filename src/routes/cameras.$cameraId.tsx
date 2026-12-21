@@ -126,7 +126,7 @@ function CameraPage() {
           disabled={mutation.isPending}
           onClick={() => {
             if (!data.authorized) {
-              toast.info("Entre com a conta autorizada para testar a conexão.");
+              toast.info("Entre no painel como administrador para testar a conexão.");
               return;
             }
             mutation.mutate({ data: { id: camera.id } });

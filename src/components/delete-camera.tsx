@@ -54,7 +54,7 @@ export function DeleteCamera({
             disabled={mutation.isPending}
             onClick={() => {
               if (!authorized) {
-                toast.error("Entre com a conta autorizada para excluir câmeras.");
+                toast.error("Entre no painel como administrador para excluir câmeras.");
                 return;
               }
               if (camera) mutation.mutate({ data: { id: camera.id } });

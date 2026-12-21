@@ -1,50 +1,36 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ header: vi.fn(), getUser: vi.fn(), access: vi.fn() }));
-vi.mock("@tanstack/react-start/server", () => ({
-  getRequestHeader: mocks.header,
-  setResponseHeader: vi.fn(),
-}));
-vi.mock("@supabase/supabase-js", () => ({
-  createClient: () => ({
-    auth: { getUser: mocks.getUser },
-    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: mocks.access }) }) }),
-  }),
-}));
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+const mocks = vi.hoisted(() => ({ state: vi.fn(), access: vi.fn(), createClient: vi.fn() }));
+vi.mock("@tanstack/react-start/server", () => ({ setResponseHeader: vi.fn() }));
+vi.mock("@/lib/panel-gate.server", () => ({ panelState: mocks.state }));
+vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.createClient }));
 import { authorize } from "@/lib/cloud.server";
-describe("Exclusive camera access", () => {
+describe("Single administrator camera access", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.header.mockReturnValue("Bearer test-session");
-  });
-  it("rejects unsigned requests without touching camera data", async () => {
-    mocks.header.mockReturnValue(undefined);
-    await expect(authorize()).rejects.toThrow("Entre com sua conta Lovable");
-    expect(mocks.getUser).not.toHaveBeenCalled();
-  });
-  it("revalidates the session and rejects unconfirmed accounts", async () => {
-    mocks.getUser.mockResolvedValue({
-      data: { user: { email: "owner@example.com", email_confirmed_at: null } },
-      error: null,
+    vi.stubEnv("ADMIN_EMAIL", "owner@example.com");
+    mocks.createClient.mockReturnValue({
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: mocks.access }) }) }),
     });
-    await expect(authorize()).rejects.toThrow("Sua sessão expirou");
-    expect(mocks.access).not.toHaveBeenCalled();
   });
-  it("rejects a signed-in user missing from the owner allowlist", async () => {
-    mocks.getUser.mockResolvedValue({
-      data: { user: { email: "other@example.com", email_confirmed_at: "2026-12-20" } },
-      error: null,
-    });
+  afterEach(() => vi.unstubAllEnvs());
+  it("rejects locked requests before creating a privileged database client", async () => {
+    mocks.state.mockResolvedValue({ authorized: false });
+    await expect(authorize()).rejects.toThrow("e-mail e a senha do administrador");
+    expect(mocks.createClient).not.toHaveBeenCalled();
+  });
+  it("returns no private data for a locked optional request", async () => {
+    mocks.state.mockResolvedValue({ authorized: false });
+    expect(await authorize(false)).toBeNull();
+    expect(mocks.createClient).not.toHaveBeenCalled();
+  });
+  it("rejects the administrator when removed from the server allowlist", async () => {
+    mocks.state.mockResolvedValue({ authorized: true });
     mocks.access.mockResolvedValue({ data: null, error: null });
-    await expect(authorize()).rejects.toThrow("Esta conta não está autorizada");
-    expect(mocks.getUser).toHaveBeenCalledWith("test-session");
+    await expect(authorize()).rejects.toThrow("administrador não está autorizado");
   });
-  it("allows only a validated account found in the owner allowlist", async () => {
-    mocks.getUser.mockResolvedValue({
-      data: { user: { email: "owner@example.com", email_confirmed_at: "2026-12-20" } },
-      error: null,
-    });
+  it("allows the verified administrator on the server allowlist", async () => {
+    mocks.state.mockResolvedValue({ authorized: true });
     mocks.access.mockResolvedValue({ data: { email: "owner@example.com" }, error: null });
     expect((await authorize())?.user.email).toBe("owner@example.com");
-    expect(mocks.getUser).toHaveBeenCalledWith("test-session");
   });
 });

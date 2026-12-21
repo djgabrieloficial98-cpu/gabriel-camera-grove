@@ -50,7 +50,7 @@ export function CameraEditor({
     e.preventDefault();
     setError("");
     if (!authorized) {
-      setError("Entre com a conta Lovable autorizada para salvar a câmera.");
+      setError("Entre no painel como administrador para salvar a câmera.");
       return;
     }
     const f = new FormData(e.currentTarget);

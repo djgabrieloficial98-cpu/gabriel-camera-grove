@@ -22,7 +22,6 @@ import { CameraCard } from "@/components/camera-card";
 import { CameraEditor } from "@/components/camera-editor";
 import { DeleteCamera } from "@/components/delete-camera";
 import { RouteError, RouteNotFound } from "@/components/route-feedback";
-import { useAuth } from "@/components/auth-provider";
 import { toast } from "sonner";
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { status?: string; page?: number } => ({
@@ -45,7 +44,6 @@ function Dashboard() {
   const page = Math.max(1, Math.floor(search.page ?? 1));
   const { data, isFetching } = useSuspenseQuery(monitorQuery(status, page));
   const qc = useQueryClient();
-  const { user, ready } = useAuth();
   const [editor, setEditor] = useState<{ camera: CameraType | null } | null>(null);
   const [deleting, setDeleting] = useState<CameraType | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -183,7 +181,7 @@ function Dashboard() {
               onDelete={() => setDeleting(c)}
               onTest={() => {
                 if (!data.authorized) {
-                  toast.info("Entre com a conta autorizada para testar a conexão.");
+                  toast.info("Entre no painel como administrador para testar a conexão.");
                   return;
                 }
                 testMutation.mutate({ data: { id: c.id } });
@@ -229,9 +227,7 @@ function Dashboard() {
         <ShieldCheck size={16} className="shrink-0 mt-0.5 md:mt-0" />
         <div className="text-[11px] leading-relaxed grow">
           {!data.authorized
-            ? ready && user
-              ? "Esta conta não está autorizada. Entre com a conta Lovable do proprietário."
-              : "Prévia do painel. Entre com sua conta Lovable para salvar e gerenciar suas câmeras."
+            ? "Entre com o e-mail e a senha do administrador para gerenciar suas câmeras."
             : "Suas câmeras estão cadastradas. Integre um conversor RTSP para iniciar a transmissão."}
         </div>
         <Link

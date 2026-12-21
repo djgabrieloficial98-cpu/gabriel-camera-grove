@@ -31,5 +31,5 @@ use the editor.
 
 ## Application architecture
 - Use TanStack Start with reusable camera UI; camera operations live in server functions and persistent configuration in Lovable Cloud, so browser state is not the source of truth.
-- Authorize camera reads and writes against a server-managed email allowlist, validated Cloud sessions and RLS; store encrypted camera passwords in a server-only table and never return them.
+- Authorize every camera and recording operation using the server-verified single-administrator email/password gate and encrypted HttpOnly session; create privileged Cloud clients only after that check, keep direct database RLS closed to public callers, and never return encrypted camera passwords.
 - Keep the RTSP converter adapter server-only; no stream or online status can be manufactured by the UI.

@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
-import { getRequestHeader, setResponseHeader } from "@tanstack/react-start/server";
+import { setResponseHeader } from "@tanstack/react-start/server";
+import { panelState } from "./panel-gate.server";
 import type { Database } from "@/integrations/supabase/types";
 function client(key: string, token?: string) {
   return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
@@ -18,30 +19,23 @@ function client(key: string, token?: string) {
 }
 export async function authorize(required = true) {
   setResponseHeader("Cache-Control", "no-store");
-  const token = getRequestHeader("Authorization")?.replace(/^Bearer /, "");
-  if (!token) {
-    if (required) throw new Error("Entre com sua conta Lovable para continuar.");
+  const state = await panelState();
+  if (!state.authorized) {
+    if (required) throw new Error("Entre com o e-mail e a senha do administrador para continuar.");
     return null;
   }
-  const db = client(process.env["SUPABASE_PUBLISHABLE_KEY"]!, token);
-  const {
-    data: { user },
-    error,
-  } = await db.auth.getUser(token);
-  if (error || !user?.email || !user.email_confirmed_at) {
-    if (required) throw new Error("Sua sessão expirou. Entre novamente.");
-    return null;
-  }
+  const db = privilegedClient();
+  const email = process.env["ADMIN_EMAIL"]!;
   const { data: access, error: accessError } = await db
     .from("camera_access")
     .select("email")
-    .eq("email", user.email.toLowerCase())
+    .eq("email", email.toLowerCase())
     .maybeSingle();
   if (accessError || !access) {
-    if (required) throw new Error("Esta conta não está autorizada a acessar o painel.");
+    if (required) throw new Error("O administrador não está autorizado a acessar o painel.");
     return null;
   }
-  return { db, user };
+  return { db, user: { email } };
 }
 export function privilegedClient() {
   return client(process.env["SUPABASE_SERVICE_ROLE_KEY"]!);
