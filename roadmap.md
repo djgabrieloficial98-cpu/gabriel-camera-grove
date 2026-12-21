@@ -13,7 +13,8 @@
 - [x] Adicionar reprodutor HLS, gravação do vídeo em reprodução e arquivo privado no Lovable Cloud.
 - [x] Completar o RTSP do ESCRITÓRIO com o caminho oficial da Intelbras e incluir instruções locais para o VLC.
 - [x] Guardar as credenciais do ESCRITÓRIO cifradas no servidor, com o caminho RTSP oficial da iMX1.
-- [x] Construir e validar a ponte RTSP → HLS → HTTPS em ponte/iniciar.sh.
+- [x] Preparar ponte RTSP → HLS → HTTPS local e pacote para Mac Mini M1, sem túnel público.
+- [x] Conferir o iniciador com testes simulados; isso não confirma vídeo real nem execução no Mac.
 - [ ] Rodar a ponte no computador do proprietário e colar o endereço HLS no cadastro de cada câmera.
 - [ ] Confirmar imagem do ESCRITÓRIO no VLC: aguarda teste do proprietário na rede local.
 - [ ] Validar reprodução e gravação com vídeo real: aguarda uma transmissão HLS ativa.
