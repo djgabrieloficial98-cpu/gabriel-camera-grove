@@ -1,27 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1797731904855,
-      "tag": "0000_camera_monitor",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1797732099483,
-      "tag": "0001_secure_camera_writes",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1797732260605,
-      "tag": "0002_server_only_camera_validation",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }
