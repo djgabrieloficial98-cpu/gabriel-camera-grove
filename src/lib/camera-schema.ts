@@ -1,4 +1,6 @@
 import { z } from "zod";
+const SECRET_PARAM = /^(password|passwd|pass|secret|token|key|apikey|api_key)$/i;
+
 export const cameraSchema = z.object({
   id: z.uuid().optional(),
   name: z.string().trim().min(1, "Informe o nome da câmera.").max(80),
@@ -19,17 +21,13 @@ export const cameraSchema = z.object({
       if (!v) return true;
       try {
         const u = new URL(v);
-        return (
-          ["rtsp:", "rtsps:"].includes(u.protocol) &&
-          !u.username &&
-          !u.password &&
-          !u.search &&
-          !u.hash
-        );
+        if (!["rtsp:", "rtsps:"].includes(u.protocol)) return false;
+        if (u.username || u.password || u.hash) return false;
+        return ![...u.searchParams.keys()].some((k) => SECRET_PARAM.test(k));
       } catch {
         return false;
       }
-    }, "Use RTSP sem usuário, senha ou parâmetros. Preencha as credenciais nos campos separados."),
+    }, "Use RTSP sem usuário, senha ou parâmetro de credencial. Preencha as credenciais nos campos separados."),
   stream_url: z
     .string()
     .trim()

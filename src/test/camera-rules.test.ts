@@ -33,6 +33,14 @@ describe("Camera security rules", () => {
         .success,
     ).toBe(false);
   });
+  it("accepts the manufacturer RTSP path with channel parameters", () => {
+    expect(
+      cameraSchema.safeParse({
+        ...valid,
+        rtsp_url: "rtsp://192.168.1.36:554/cam/realmonitor?channel=1&subtype=0",
+      }).success,
+    ).toBe(true);
+  });
   it("accepts the password only in its dedicated field", () => {
     expect(cameraSchema.safeParse(valid).success).toBe(true);
   });
