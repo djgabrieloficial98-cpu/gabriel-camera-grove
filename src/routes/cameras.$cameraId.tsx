@@ -94,8 +94,20 @@ function CameraPage() {
         <div className="px-5 py-3 bg-card flex justify-between items-center text-[11px]">
           <span>{camera.name}</span>
           <span className="text-muted-foreground flex items-center gap-2">
-            <span className="size-1 rounded-full bg-faint" />
-            {camera.status === "online" ? "Online" : "Offline"}
+            <span
+              className={`size-1 rounded-full ${
+                camera.last_checked_at
+                  ? camera.status === "online"
+                    ? "bg-green-500"
+                    : "bg-red-500"
+                  : "bg-yellow-500"
+              }`}
+            />
+            {camera.last_checked_at
+              ? camera.status === "online"
+                ? "Transmissão disponível"
+                : "Indisponível"
+              : "Não verificada"}
           </span>
           {isFullscreen && (
             <Button variant="outline" size="sm" onClick={() => void document.exitFullscreen()}>
@@ -137,9 +149,10 @@ function CameraPage() {
         </Button>
       </div>
       <div className="flex gap-3 mt-5 text-xs text-muted-foreground leading-6">
-        <Info size={15} className="shrink-0 mt-1" />A transmissão estará disponível após a
-        integração de um conversor RTSP para HLS. Quando o vídeo estiver tocando, use Iniciar
-        gravação para salvar um trecho na área privada. Nenhuma imagem ao vivo é simulada.
+        <Info size={15} className="shrink-0 mt-1" />
+        A transmissão só será considerada disponível depois que o vídeo HLS tocar
+        realmente neste navegador. Se a imagem aparecer, a câmera será marcada como
+        "Transmissão disponível". Nenhuma imagem ao vivo é simulada.
       </div>
       <RecordingList cameraId={camera.id} timezone={data.timezone} />
       {camera.model === "intelbras-imx1" && camera.rtsp_url && (
