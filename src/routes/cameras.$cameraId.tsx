@@ -6,14 +6,20 @@ import { ArrowLeft, Maximize, RefreshCw, Pencil, Info } from "lucide-react";
 import { cameraQuery } from "@/lib/monitor-query";
 import { pageMeta } from "@/lib/page-meta";
 import { testCamera } from "@/lib/cameras.functions";
-import { VideoPlaceholder } from "@/components/camera-card";
+import { CameraStream } from "@/components/camera-stream";
+import { RecordingList } from "@/components/recording-list";
+import { recordingsQuery } from "@/lib/monitor-query";
 import { CameraEditor } from "@/components/camera-editor";
 import { Button } from "@/components/ui/button";
 import { RouteError, RouteNotFound } from "@/components/route-feedback";
 import { toast } from "sonner";
 export const Route = createFileRoute("/cameras/$cameraId")({
-  loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(cameraQuery(params.cameraId)),
+  loader: async ({ context, params }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(cameraQuery(params.cameraId)),
+      context.queryClient.ensureQueryData(recordingsQuery(params.cameraId)),
+    ]);
+  },
   head: () =>
     pageMeta("Visualização da câmera", "Visualização individual e gerenciamento seguro da câmera."),
   component: CameraPage,
@@ -97,7 +103,11 @@ function CameraPage() {
             </Button>
           )}
         </div>
-        <VideoPlaceholder large />
+        <CameraStream
+          camera={camera}
+          authorized={data.authorized}
+          onSaved={() => void qc.invalidateQueries({ queryKey: ["recordings", camera.id] })}
+        />
       </div>
       <div className="flex flex-col sm:flex-row justify-between gap-4 border border-border bg-card rounded-lg px-5 py-4 mt-5">
         <div className="text-xs text-muted-foreground">
@@ -128,8 +138,10 @@ function CameraPage() {
       </div>
       <div className="flex gap-3 mt-5 text-xs text-muted-foreground leading-6">
         <Info size={15} className="shrink-0 mt-1" />A transmissão estará disponível após a
-        integração de um conversor RTSP para HLS ou WebRTC. Nenhuma imagem ao vivo é simulada.
+        integração de um conversor RTSP para HLS. Quando o vídeo estiver tocando, use Iniciar
+        gravação para salvar um trecho na área privada. Nenhuma imagem ao vivo é simulada.
       </div>
+      <RecordingList cameraId={camera.id} timezone={data.timezone} />
       {editing && (
         <CameraEditor
           camera={camera}

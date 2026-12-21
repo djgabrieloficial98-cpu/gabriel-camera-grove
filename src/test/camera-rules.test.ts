@@ -8,6 +8,7 @@ const valid = {
   username: "admin",
   password: "private-password",
   rtsp_url: "rtsp://192.168.1.10:554/stream",
+  stream_url: "https://video.example.com/studio/index.m3u8",
   model: "generic",
 };
 describe("Camera security rules", () => {
@@ -33,6 +34,16 @@ describe("Camera security rules", () => {
     ).toBe(false);
   });
   it("accepts the password only in its dedicated field", () => {
+    expect(cameraSchema.safeParse(valid).success).toBe(true);
+  });
+  it("accepts only credential-free HTTPS addresses for live video", () => {
+    expect(
+      cameraSchema.safeParse({ ...valid, stream_url: "http://192.168.1.10/live.m3u8" }).success,
+    ).toBe(false);
+    expect(
+      cameraSchema.safeParse({ ...valid, stream_url: "https://admin:secret@example.com/live.m3u8" })
+        .success,
+    ).toBe(false);
     expect(cameraSchema.safeParse(valid).success).toBe(true);
   });
   it("rejects non-RTSP URLs and invalid ports", () => {

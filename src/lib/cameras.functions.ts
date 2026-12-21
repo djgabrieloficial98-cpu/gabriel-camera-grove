@@ -21,9 +21,12 @@ export const getMonitor = createServerFn({ method: "GET" })
     const page = Math.max(1, Math.floor(data.page ?? 1));
     let list = auth.db
       .from("cameras")
-      .select("id,name,channel,host,port,username,rtsp_url,model,status,last_checked_at", {
-        count: "exact",
-      })
+      .select(
+        "id,name,channel,host,port,username,rtsp_url,stream_url,model,status,last_checked_at",
+        {
+          count: "exact",
+        },
+      )
       .order("channel")
       .order("id")
       .range((page - 1) * 12, page * 12 - 1);
@@ -124,7 +127,7 @@ export const getCamera = createServerFn({ method: "GET" })
       };
     const { data: camera, error } = await auth.db
       .from("cameras")
-      .select("id,name,channel,host,port,username,rtsp_url,model,status,last_checked_at")
+      .select("id,name,channel,host,port,username,rtsp_url,stream_url,model,status,last_checked_at")
       .eq("id", data.id)
       .maybeSingle();
     if (error) throw new Error("Não foi possível carregar a câmera.");

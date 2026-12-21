@@ -51,6 +51,45 @@ export type Database = {
           },
         ]
       }
+      camera_recordings: {
+        Row: {
+          camera_id: string
+          created_at: string
+          duration_seconds: number | null
+          id: string
+          mime_type: string
+          size_bytes: number
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          camera_id: string
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          mime_type: string
+          size_bytes?: number
+          storage_path: string
+        }
+        Update: {
+          camera_id?: string
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          mime_type?: string
+          size_bytes?: number
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "camera_recordings_camera_id_fkey"
+            columns: ["camera_id"]
+            isOneToOne: false
+            referencedRelation: "cameras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cameras: {
         Row: {
           channel: number
@@ -63,6 +102,7 @@ export type Database = {
           port: number
           rtsp_url: string
           status: string
+          stream_url: string
           username: string
         }
         ComputedFields: never
@@ -77,6 +117,7 @@ export type Database = {
           port?: number
           rtsp_url?: string
           status?: string
+          stream_url?: string
           username?: string
         }
         Update: {
@@ -90,6 +131,7 @@ export type Database = {
           port?: number
           rtsp_url?: string
           status?: string
+          stream_url?: string
           username?: string
         }
         Relationships: []

@@ -164,6 +164,17 @@ export function CameraEditor({
           <p className="text-[11px] text-muted-foreground -mt-2">
             Não inclua usuário ou senha no endereço de transmissão.
           </p>
+          <Field
+            name="stream_url"
+            label="Endereço do vídeo ao vivo (HLS)"
+            type="url"
+            defaultValue={camera?.stream_url ?? ""}
+            placeholder="https://video.seudominio.com/estudio/index.m3u8"
+            maxLength={2000}
+          />
+          <p className="text-[11px] text-muted-foreground -mt-2">
+            Opcional. Use o endereço HTTPS fornecido pelo conversor de vídeo.
+          </p>
           <div className="flex gap-2.5 border border-border rounded-md p-3 text-[11px] text-muted-foreground leading-relaxed">
             <LockKeyhole className="size-4 shrink-0 mt-0.5" />
             <span>

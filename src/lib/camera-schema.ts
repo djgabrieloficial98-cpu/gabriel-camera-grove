@@ -30,6 +30,19 @@ export const cameraSchema = z.object({
         return false;
       }
     }, "Use RTSP sem usuário, senha ou parâmetros. Preencha as credenciais nos campos separados."),
+  stream_url: z
+    .string()
+    .trim()
+    .max(2000)
+    .refine((v) => {
+      if (!v) return true;
+      try {
+        const u = new URL(v);
+        return u.protocol === "https:" && !u.username && !u.password;
+      } catch {
+        return false;
+      }
+    }, "Use um endereço HTTPS de transmissão HLS, sem usuário ou senha."),
   model: z.enum(["generic", "intelbras-imx1"]),
 });
 export type CameraInput = z.infer<typeof cameraSchema>;
@@ -52,6 +65,7 @@ export const examples: Camera[] = ["ESTÚDIO", "RECEPÇÃO", "ENTRADA", "ÁREA E
     port: 554,
     username: "",
     rtsp_url: "",
+    stream_url: "",
     model: "generic",
     status: "offline",
     last_checked_at: null,
