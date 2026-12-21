@@ -5,6 +5,7 @@ import { Circle, LoaderCircle, Square } from "lucide-react";
 import { toast } from "sonner";
 import type { Camera } from "@/lib/camera-schema";
 import { completeRecording, prepareRecording } from "@/lib/recordings.functions";
+import { updateStreamStatus } from "@/lib/cameras.functions";
 import { VideoPlaceholder } from "@/components/camera-card";
 import { Button } from "@/components/ui/button";
 
@@ -35,6 +36,7 @@ export function CameraStream({
   const [streamError, setStreamError] = useState("");
   const prepare = useServerFn(prepareRecording);
   const complete = useServerFn(completeRecording);
+  const updateStatus = useServerFn(updateStreamStatus);
   const upload = useMutation({
     mutationFn: async ({ blob, durationSeconds }: { blob: Blob; durationSeconds: number }) => {
       const mimeType = storedMimeType(blob.type);
@@ -81,8 +83,10 @@ export function CameraStream({
           }
           hls = new Hls({ enableWorker: true });
           hls.on(Hls.Events.ERROR, (_event, details) => {
-            if (details.fatal)
+            if (details.fatal) {
               setStreamError("A transmissão não está acessível. Verifique o conversor.");
+              void updateStatus({ data: { id: camera.id, available: false } });
+            }
           });
           hls.loadSource(camera.stream_url);
           hls.attachMedia(element);
@@ -169,6 +173,7 @@ export function CameraStream({
             onPlaying={() => {
               setPlaying(true);
               setStreamError("");
+              void updateStatus({ data: { id: camera.id, available: true } });
             }}
             onPause={() => setPlaying(false)}
           />
