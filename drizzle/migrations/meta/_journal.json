@@ -15,6 +15,13 @@
       "when": 1797886884797,
       "tag": "0001_save_live_stream_address",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797887746356,
+      "tag": "0002_require_panel_gate_for_camera_data",
+      "breakpoints": true
     }
   ]
 }

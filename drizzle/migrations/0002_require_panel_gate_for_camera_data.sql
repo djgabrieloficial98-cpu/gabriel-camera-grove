@@ -1,0 +1,10 @@
+REVOKE ALL ON public.cameras, public.camera_access, public.camera_credentials, public.monitor_settings, public.camera_recordings FROM anon, authenticated;
+GRANT ALL ON public.cameras, public.camera_access, public.camera_credentials, public.monitor_settings, public.camera_recordings TO service_role;
+DROP POLICY IF EXISTS "Read own authorization" ON public.camera_access;
+DROP POLICY IF EXISTS "Authorized owner cameras" ON public.cameras;
+DROP POLICY IF EXISTS "Authorized owner settings" ON public.monitor_settings;
+DROP POLICY IF EXISTS "Authorized owner update settings" ON public.monitor_settings;
+DROP POLICY IF EXISTS "Authorized owner creates recordings" ON public.camera_recordings;
+DROP POLICY IF EXISTS "Authorized owner reads recordings" ON public.camera_recordings;
+DROP POLICY IF EXISTS "Authorized owner reads recording files" ON storage.objects;
+DROP POLICY IF EXISTS "Authorized owner uploads recording files" ON storage.objects;

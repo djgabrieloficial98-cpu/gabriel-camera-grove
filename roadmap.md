@@ -8,6 +8,8 @@
 - [x] Substituir a entrada Lovable pelo login privado único de administrador com e-mail e senha.
 - [x] Validar entrada, permanência da sessão e bloqueio ao sair no navegador.
 - [x] Cadastrar ESTÚDIO (192.168.1.2) e ESCRITÓRIO (192.168.1.36) na porta 554.
+- [x] Identificar as câmeras como Intelbras iMX1, conforme informado pelo proprietário.
+- [x] Fechar o acesso direto antigo às câmeras e gravações, preservando o novo login privado.
 - [x] Adicionar reprodutor HLS, gravação do vídeo em reprodução e arquivo privado no Lovable Cloud.
 - [ ] Configurar a ponte local no computador do proprietário: aguarda os caminhos RTSP e as credenciais das câmeras.
 - [ ] Validar reprodução e gravação com vídeo real: aguarda uma transmissão HLS ativa.
