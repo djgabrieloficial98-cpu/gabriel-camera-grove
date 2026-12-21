@@ -11,5 +11,7 @@
 - [x] Identificar as câmeras como Intelbras iMX1, conforme informado pelo proprietário.
 - [x] Fechar o acesso direto antigo às câmeras e gravações, preservando o novo login privado.
 - [x] Adicionar reprodutor HLS, gravação do vídeo em reprodução e arquivo privado no Lovable Cloud.
+- [x] Completar o RTSP do ESCRITÓRIO com o caminho oficial da Intelbras e incluir instruções locais para o VLC.
+- [ ] Confirmar imagem do ESCRITÓRIO no VLC: aguarda teste do proprietário na rede local com a chave de acesso da câmera.
 - [ ] Configurar a ponte local no computador do proprietário: aguarda os caminhos RTSP e as credenciais das câmeras.
 - [ ] Validar reprodução e gravação com vídeo real: aguarda uma transmissão HLS ativa.

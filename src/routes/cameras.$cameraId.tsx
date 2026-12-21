@@ -142,6 +142,43 @@ function CameraPage() {
         gravação para salvar um trecho na área privada. Nenhuma imagem ao vivo é simulada.
       </div>
       <RecordingList cameraId={camera.id} timezone={data.timezone} />
+      {camera.model === "intelbras-imx1" && camera.rtsp_url && (
+        <section className="border border-border bg-card rounded-lg p-5 mt-5 text-xs leading-6">
+          <h2 className="text-base font-semibold mb-3">Assistir localmente no VLC</h2>
+          <p className="text-muted-foreground">
+            Use o VLC no computador conectado à mesma rede desta câmera. Não é necessário
+            abrir portas do roteador ou contratar um serviço de vídeo.
+          </p>
+          <ol className="list-decimal pl-5 mt-3 space-y-2 text-muted-foreground">
+            <li>No VLC, abra Mídia → Abrir transmissão de Rede; no Mac, Arquivo → Abrir Rede.</li>
+            <li>Cole o endereço abaixo e escolha Reproduzir ou Abrir.</li>
+            <li>
+              Se o VLC pedir autenticação, use o usuário da câmera (padrão Intelbras: admin)
+              e a chave de acesso criada no aplicativo Mibo. Não use a senha deste painel.
+            </li>
+          </ol>
+          <label className="block mt-4" htmlFor="local-rtsp">Endereço RTSP para o VLC</label>
+          <input
+            id="local-rtsp"
+            readOnly
+            value={camera.rtsp_url}
+            className="mt-1 w-full min-w-0 rounded-md border border-border bg-background px-3 py-2 font-mono text-xs"
+          />
+          <p className="text-muted-foreground mt-3">
+            A reprodução no VLC é local: ela não envia imagens ou gravações automaticamente
+            para este painel. O vídeo aqui ainda depende de uma ponte de vídeo configurada
+            no seu computador. Conexão real ainda não verificada.
+          </p>
+          <a
+            href="https://backend.intelbras.com/sites/default/files/2024-12/Transmiss%C3%A3o%20via%20VLC%20com%20Protocolo%20RTSP.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block underline mt-3"
+          >
+            Instruções oficiais da Intelbras
+          </a>
+        </section>
+      )}
       {editing && (
         <CameraEditor
           camera={camera}
