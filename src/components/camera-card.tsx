@@ -45,8 +45,20 @@ export function CameraCard({
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[10px] text-muted-foreground flex gap-1.5 items-center">
-            <span className="size-1 rounded-full bg-faint" />
-            {camera.status === "online" ? "Online" : "Offline"}
+            <span
+              className={`size-1 rounded-full ${
+                camera.last_checked_at
+                  ? camera.status === "online"
+                    ? "bg-green-500"
+                    : "bg-red-500"
+                  : "bg-yellow-500"
+              }`}
+            />
+            {camera.last_checked_at
+              ? camera.status === "online"
+                ? "Transmissão disponível"
+                : "Indisponível"
+              : "Não verificada"}
           </span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
