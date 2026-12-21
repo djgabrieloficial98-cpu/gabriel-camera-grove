@@ -26,7 +26,7 @@ export const prepareRecording = createServerFn({ method: "POST" })
       .storage.from(BUCKET)
       .createSignedUploadUrl(path);
     if (error || !upload) throw new Error("Não foi possível preparar o armazenamento do vídeo.");
-    return { path, token: upload.token, mimeType: data.mimeType };
+    return { path, uploadUrl: upload.signedUrl, mimeType: data.mimeType };
   });
 
 export const completeRecording = createServerFn({ method: "POST" })

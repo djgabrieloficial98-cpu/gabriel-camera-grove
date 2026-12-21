@@ -23,7 +23,7 @@ export async function authorize(required = true) {
     if (required) throw new Error("Entre com sua conta Lovable para continuar.");
     return null;
   }
-  const db = client(process.env["SUPABASE_ANON_KEY"]!, token);
+  const db = client(process.env["SUPABASE_PUBLISHABLE_KEY"]!, token);
   const {
     data: { user },
     error,

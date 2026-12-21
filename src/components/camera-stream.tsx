@@ -5,7 +5,6 @@ import { Circle, LoaderCircle, Square } from "lucide-react";
 import { toast } from "sonner";
 import type { Camera } from "@/lib/camera-schema";
 import { completeRecording, prepareRecording } from "@/lib/recordings.functions";
-import { supabase } from "@/integrations/supabase/client";
 import { VideoPlaceholder } from "@/components/camera-card";
 import { Button } from "@/components/ui/button";
 
@@ -40,10 +39,12 @@ export function CameraStream({
     mutationFn: async ({ blob, durationSeconds }: { blob: Blob; durationSeconds: number }) => {
       const mimeType = storedMimeType(blob.type);
       const prepared = await prepare({ data: { cameraId: camera.id, mimeType } });
-      const { error } = await supabase.storage
-        .from("camera-recordings")
-        .uploadToSignedUrl(prepared.path, prepared.token, blob, { contentType: mimeType });
-      if (error) throw new Error("Não foi possível enviar o vídeo. Tente novamente.");
+      const response = await fetch(prepared.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": mimeType },
+        body: blob,
+      });
+      if (!response.ok) throw new Error("Não foi possível enviar o vídeo. Tente novamente.");
       return complete({
         data: {
           cameraId: camera.id,
